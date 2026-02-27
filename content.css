@@ -1,0 +1,42 @@
+/*
+ * X Layout Modifier
+ * 隱藏右側 sidebar，讓主內容區域 (timeline) 加寬
+ *
+ * 使用 data-testid selectors 確保穩定性
+ * (X 的 class names 是動態 hash，不可靠)
+ */
+
+/* ===== 縮小左側 Nav，讓 main 更置中 ===== */
+header[role="banner"] {
+  flex-grow: 0 !important;
+  width: auto !important;
+}
+
+/* ===== 隱藏右側 Sidebar ===== */
+[data-testid="sidebarColumn"] {
+  display: none !important;
+}
+
+/* ===== 加寬主內容區域 ===== */
+[data-testid="primaryColumn"] {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* 確保 primaryColumn 的 parent flex container 允許展開 */
+[data-testid="primaryColumn"] > div:first-child {
+  max-width: 100% !important;
+}
+
+/*
+ * main 內部的 flex container —
+ * 讓 primaryColumn 佔滿 sidebar 消失後的空間
+ */
+main[role="main"] > div > div {
+  max-width: 100% !important;
+}
+
+/* 確保 timeline 內的 header (tab bar) 也跟著加寬 */
+[data-testid="primaryColumn"] > div > div {
+  max-width: 100% !important;
+}

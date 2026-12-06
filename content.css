@@ -2,41 +2,56 @@
  * X Layout Modifier
  * 隱藏右側 sidebar，讓主內容區域 (timeline) 加寬
  *
- * 使用 data-testid selectors 確保穩定性
- * (X 的 class names 是動態 hash，不可靠)
+ * X 的新版面 (Tailwind) 已移除 sidebarColumn / primaryColumn 等 data-testid，
+ * 改用語意標籤定位：<main> 是主欄，在它後面的同層 <aside> 是右側 sidebar。
+ * 兩者是同一個 grid 的子元素，下方直接覆寫該 grid 的 grid-template-columns。
  */
 
-/* ===== 縮小左側 Nav，讓 main 更置中 ===== */
-header[role="banner"] {
-  flex-grow: 0 !important;
-  width: auto !important;
-}
-
 /* ===== 隱藏右側 Sidebar ===== */
-[data-testid="sidebarColumn"] {
+main ~ aside {
   display: none !important;
 }
 
-/* ===== 加寬主內容區域 ===== */
-[data-testid="primaryColumn"] {
-  max-width: 100% !important;
-  width: 100% !important;
+/*
+ * ===== 放寬整個頁面外框 =====
+ * 外框原本是 max-w-[1024px] / xl:max-w-[1280px]，main 最寬只能到 1024px。
+ * 放到 1700px，扣掉左側 nav 256px，main 約 1444px，圖片區塊跟著等比放大。
+ * 用「包住 main、且帶 Tailwind max-w-* class 的 div」定位，不寫死層數，
+ * X 在中間或外面多包一層 div 時仍能找到外框。
+ */
+div[class*="max-w-"]:has(main ~ aside) {
+  max-width: 1700px !important;
 }
 
-/* 確保 primaryColumn 的 parent flex container 允許展開 */
-[data-testid="primaryColumn"] > div:first-child {
-  max-width: 100% !important;
+/* ===== 讓 grid 只剩一欄，main 佔滿 sidebar 留下的空間 ===== */
+div:has(> main ~ aside) {
+  grid-template-columns: minmax(0, 1fr) !important;
 }
 
 /*
- * main 內部的 flex container —
- * 讓 primaryColumn 佔滿 sidebar 消失後的空間
+ * main 本身有 max-width: var(--x-main-column-width)，
+ * timeline 內層有 max-width: var(--x-timeline-max-width, 600px)，兩個都要放開。
+ * 圖片與影片由 X 自己維持比例 (img 依寬度等比縮放，video 用 object-fit: contain)，
+ * 所以加寬後不會被截斷。
  */
-main[role="main"] > div > div {
-  max-width: 100% !important;
+main {
+  max-width: none !important;
+  --x-timeline-max-width: 100%;
 }
 
-/* 確保 timeline 內的 header (tab bar) 也跟著加寬 */
-[data-testid="primaryColumn"] > div > div {
-  max-width: 100% !important;
+/*
+ * ===== 單支影片：高度上限從 510px 改成螢幕高度 =====
+ * X 用 JS 把影片外框寫成 inline max-width = 510px × 寬高比，所以正方形、直式影片很小。
+ * 拿掉這個 max-width，改由內層的 aspect-ratio 盒子自己限制高度：
+ * width: auto + display: block 讓寬度跟著 max-height 依比例縮小，
+ * 太寬的影片則被 100% 寬度擋住，高度依比例變矮。兩種情況都不會被截斷。
+ */
+main article div[style*="max-width"]:has(> [style*="aspect-ratio"]) {
+  max-width: none !important;
+  display: block !important;
+}
+
+main article div[style*="max-width"] > [style*="aspect-ratio"] {
+  width: auto !important;
+  max-height: calc(100vh - 150px) !important;
 }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X Layout Modifier",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Hide the right sidebar on X (Twitter) and expand the main timeline for a cleaner reading experience.",
   "content_scripts": [
     {
